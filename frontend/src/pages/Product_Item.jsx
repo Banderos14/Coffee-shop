@@ -6,6 +6,7 @@ import Order from '../components/order';
 import Footer from '../components/footer';
 import Marquee from '../components/marquee';
 import AddToCartButton from '../components/button/AddToCartButton';
+import { useCart } from '../context/CartContext';
 
 function getRelatedProducts(currentProduct, allProducts) {
   if (!currentProduct || !currentProduct.tags) return [];
@@ -38,6 +39,7 @@ export default function ProductItem() {
   const syrupExtra = selectedSyrup && syrupUp ? syrupUp : 0;
   const totalPrice = useMemo(() => sizePrice + milkExtra + syrupExtra, [sizePrice, milkExtra, syrupExtra]);
 
+  const { add } = useCart();
   const related = product ? getRelatedProducts(product, products) : [];
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function ProductItem() {
   }, [product?.id]);
 
   if (!product) {
-    return <div className="p-10 text-forest">Product not found.</div>;
+    return (<div className="min-h-screen grid place-items-center bg-cream text-center p-10"><div><p className="font-display text-4xl text-forest mb-4">We couldn't find that product</p><Link to="/menu" className="btn-primary">Back to menu</Link></div></div>);
   }
 
   return (
@@ -68,6 +70,11 @@ export default function ProductItem() {
               label="Add to cart"
               onAdd={async () => {
                 await new Promise(r => setTimeout(r, 300));
+                add({
+                  id: product.id, name: product.name, image: product.image, size: selectedSize,
+                  hasSizes: Object.keys(product.price).length > 1,
+                  syrup: selectedSyrup, milk: selectedMilk, unitPrice: totalPrice,
+                });
               }}
               disabled={false}
             />

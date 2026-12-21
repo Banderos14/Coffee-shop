@@ -1,46 +1,47 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { useEffect, useMemo } from 'react';
+import { locations as defaultLocations } from '../data/locations';
 
-// Убираем ошибку отображения маркеров
-import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
-import markerIcon from 'leaflet/dist/images/marker-icon.png';
-import markerShadow from 'leaflet/dist/images/marker-shadow.png';
-
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: markerIcon2x,
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
+// Brand pin as an inline-SVG divIcon: no image files and no third-party CDN.
+const pin = (active) => L.divIcon({
+  className: 'bh-pin',
+  iconSize: [40, 52],
+  iconAnchor: [20, 50],
+  popupAnchor: [0, -46],
+  html: `<svg width="40" height="52" viewBox="0 0 40 52" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 6px 6px rgba(0,0,0,.3));transition:transform .3s;transform:${active ? 'scale(1.25) translateY(-3px)' : 'none'};transform-origin:50% 100%">
+    <path d="M20 50C20 50 3 31 3 19a17 17 0 0 1 34 0c0 12-17 31-17 31z" fill="${active ? '#c8791f' : '#1d4e1a'}" stroke="#fcf3d9" stroke-width="2.5"/>
+    <rect x="12" y="13" width="16" height="4.5" rx="2.2" fill="#ffecb8"/><rect x="14.5" y="20" width="11" height="4.5" rx="2.2" fill="#ffecb8"/></svg>`,
 });
 
-const greenIcon = new L.Icon({
-  iconUrl: 'https://cdn.jsdelivr.net/gh/pointhi/leaflet-color-markers@master/img/marker-icon-green.png',
-  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
+function Fly({ target }) {
+  const map = useMap();
+  useEffect(() => { if (target) map.flyTo(target, 16, { duration: 0.8 }); }, [target, map]);
+  return null;
+}
 
-const locations = [
-  { name: "Copenhagen Coffee Lab", coords: [43.6958079267768, 7.2607876537437335] },
-  { name: "Umi Cafe", coords: [43.7006307292048, 7.256426805547084] },
-  { name: "Maison Armand", coords: [43.69984301748165, 7.255913313511652] },
-  { name: "Malongo", coords: [43.70367822826726, 7.265814966327812] },
-];
+function Fit({ locations }) {
+  const map = useMap();
+  useEffect(() => {
+    map.fitBounds(L.latLngBounds(locations.map((l) => l.coords)), { padding: [40, 40], maxZoom: 15 });
+    setTimeout(() => map.invalidateSize(), 200);
+  }, [locations, map]);
+  return null;
+}
 
-export default function Map() {
+export default function Map({ locations = defaultLocations, selectedId, onSelect, className = '' }) {
+  const sel = locations.find((l) => l.id === selectedId);
+  const icons = useMemo(() => ({ on: pin(true), off: pin(false) }), []);
   return (
-    <div className="relative w-full lg:w-[48%] xl:w-[588px] lg:shrink-0 h-[300px] sm:h-[380px] lg:h-[432px] rounded-3xl overflow-hidden shadow-md z-0">
-      <MapContainer center={[43.70018608260303, 7.261404645369542]} zoom={15} style={{ height: '100%', width: '100%' }}>
-        <TileLayer
-          attribution='&copy; <a href="https://www.maptiler.com/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=xFfbZDJkVE5nmAvA2Ber"
-        />
-        {locations.map((loc, idx) => (
-          <Marker key={idx} position={loc.coords} icon={greenIcon}>
-            <Popup>{loc.name}</Popup>
+    <div className={`relative w-full overflow-hidden rounded-3xl border border-cream/10 z-0 ${className || 'lg:w-[48%] xl:w-[588px] lg:shrink-0 h-[300px] sm:h-[380px] lg:h-[432px]'}`}>
+      <MapContainer center={[43.7, 7.265]} zoom={14} scrollWheelZoom={false} style={{ height: '100%', width: '100%', background: '#e8e2cf' }}>
+        <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <Fit locations={locations} />
+        <Fly target={sel?.coords} />
+        {locations.map((loc) => (
+          <Marker key={loc.id} position={loc.coords} icon={loc.id === selectedId ? icons.on : icons.off} eventHandlers={{ click: () => onSelect?.(loc.id) }}>
+            <Popup><b style={{ fontFamily: 'Calistoga' }}>Brewhaus {loc.area}</b><br />{loc.address}</Popup>
           </Marker>
         ))}
       </MapContainer>
