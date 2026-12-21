@@ -11,26 +11,55 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fcf3d9; color: #1d4e1a; font-family: 'Cabin Condensed', system-ui, sans-serif; }
+::selection { background: #1d4e1a; color: #ffecb8; }
+
 a {
   font-weight: 500;
   color: inherit;
   text-decoration: inherit;
 }
 
-/* Fluid display headings: shrink on small screens, cap at the original desktop size */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #c8791f;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
 @layer components {
-  .heading-hero {
-    font-size: clamp(3rem, 12vw, 6rem);       /* 48px → 96px (text-8xl) */
-    line-height: 1.12;                         /* 107.52px at 96px */
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 pt-2.5 pb-3 font-body text-base tracking-tight leading-tight
+           border border-forest transition-all duration-300 ease-out select-none cursor-pointer
+           hover:-translate-y-0.5 hover:shadow-card active:translate-y-0 active:scale-[.97];
   }
-  .heading-section {
-    font-size: clamp(2.25rem, 8vw, 3.75rem);  /* 36px → 60px (text-6xl) */
-    line-height: 1.24;                         /* 74.24px at 60px */
-  }
-  .heading-product {
-    font-size: clamp(2.25rem, 7vw, 3rem);     /* 36px → 48px (text-5xl) */
-    line-height: 1.07;                         /* 51.04px at 48px */
-  }
+  .btn-primary { @apply btn bg-forest text-cream hover:bg-forest-dark; }
+  .btn-outline { @apply btn bg-transparent text-forest hover:bg-forest hover:text-cream; }
+  .btn-light { @apply btn bg-butter text-forest border-butter hover:bg-cream hover:border-cream; }
+  .btn-ghost-light { @apply btn bg-transparent text-butter border-butter/70 hover:bg-butter hover:text-forest; }
+  .btn:disabled { @apply opacity-50 pointer-events-none; }
+
+  /* Cards that lift on hover */
+  .lift { @apply transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-lift; }
+
+  /* Link with growing underline */
+  .link-u { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; transition: background-size .35s ease; }
+  .link-u:hover { background-size: 100% 1.5px; }
+
+  /* Fluid display headings */
+  .heading-hero { font-size: clamp(3rem, 12vw, 6rem); line-height: 1.08; }
+  .heading-section { font-size: clamp(2.25rem, 8vw, 3.75rem); line-height: 1.15; }
+  .heading-product { font-size: clamp(2.25rem, 7vw, 3rem); line-height: 1.07; }
+}
+
+/* Reveal-on-scroll (see hooks/useReveal) */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+.reveal.in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
 }
 
 /* Marquee scroll animation */
@@ -48,7 +77,7 @@ a {
 .add2cart-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center;
   min-width: 200px; max-width: 100%; height: 56px; padding: 12px 20px; border: 0; border-radius: 12px;
-  background: #1d4e1a; color: #ffecb8; font: 600 16px/1.1 "Cabin_Condensed", system-ui, sans-serif;
+  background: #1d4e1a; color: #ffecb8; font: 600 16px/1.1 "Cabin Condensed", system-ui, sans-serif;
   cursor: pointer; overflow: hidden; box-shadow: 0 10px 30px rgba(29, 78, 26, .28);
   transition: background .2s ease, transform .12s ease, opacity .2s ease;
 }

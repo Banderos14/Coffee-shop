@@ -6,7 +6,7 @@ import Logo from '../assets/Logo.svg';
 const leftItems = [{ label: 'Menu', to: '/menu' }, { label: 'Locations' }];
 const rightItems = [{ label: 'About Us' }, { label: 'News' }];
 
-const textStyle = "text-[#ffecb8] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight";
+const textStyle = "text-butter text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight";
 
 const NavItem = ({ item, className, onClick }) =>
   item.to ? (
@@ -33,8 +33,8 @@ const Navbar = ({ showBanner: bannerEnabled = true, className = "mb-10 lg:mb-[60
     <div className={`sticky top-0 z-50 w-full flex flex-col items-center pointer-events-none ${className}`}>
       {/* Block over navbar */}
       {showBanner && (
-        <div className="pointer-events-auto w-full bg-[#ffecb8] border-b border-green-900/10 px-2 py-1.5 flex items-center gap-1 relative">
-          <div className="flex-1 pl-8 text-center text-[#1d4e1a] text-sm font-normal font-['Cabin_Condensed'] leading-tight sm:leading-none tracking-wide">
+        <div className="pointer-events-auto w-full bg-butter border-b border-green-900/10 px-2 py-1.5 flex items-center gap-1 relative">
+          <div className="flex-1 pl-8 text-center text-forest text-sm font-normal font-['Cabin_Condensed'] leading-tight sm:leading-none tracking-wide">
             Buy one coffee, get one free — this week only (September 14–20)
           </div>
           <button
@@ -54,7 +54,7 @@ const Navbar = ({ showBanner: bannerEnabled = true, className = "mb-10 lg:mb-[60
       )}
 
       {/* Navbar — desktop / tablet pill */}
-      <nav aria-label="Main" className="pointer-events-auto hidden md:flex relative mt-8 p-3 bg-[#1d4e1a] rounded-full justify-start items-center gap-10">
+      <nav aria-label="Main" className="pointer-events-auto hidden md:flex relative mt-8 p-3 bg-forest rounded-full justify-start items-center gap-10">
         <div className="flex justify-end items-center gap-8">
           {leftItems.map((item) => (
             <div key={item.label} className="px-2 pt-0.5 pb-1 flex justify-center items-center">
@@ -75,14 +75,14 @@ const Navbar = ({ showBanner: bannerEnabled = true, className = "mb-10 lg:mb-[60
       </nav>
 
       {/* Navbar — phone pill: menu toggle · logo · Menu link */}
-      <nav aria-label="Main" className="pointer-events-auto md:hidden relative mt-6 p-1.5 bg-[#1d4e1a] rounded-full flex items-center gap-2">
+      <nav aria-label="Main" className="pointer-events-auto md:hidden relative mt-6 p-1.5 bg-forest rounded-full flex items-center gap-2">
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
           aria-expanded={menuOpen}
           aria-controls="mobile-nav-panel"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          className="w-11 h-11 flex items-center justify-center rounded-full text-[#ffecb8] active:bg-[#ffecb8]/10"
+          className="w-11 h-11 flex items-center justify-center rounded-full text-butter active:bg-butter/10"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             {menuOpen ? (
@@ -98,7 +98,7 @@ const Navbar = ({ showBanner: bannerEnabled = true, className = "mb-10 lg:mb-[60
         <Link
           to="/menu"
           onClick={closeMenu}
-          className={`h-11 px-3 flex items-center rounded-full active:bg-[#ffecb8]/10 ${textStyle}`}
+          className={`h-11 px-3 flex items-center rounded-full active:bg-butter/10 ${textStyle}`}
         >
           Menu
         </Link>
@@ -106,14 +106,14 @@ const Navbar = ({ showBanner: bannerEnabled = true, className = "mb-10 lg:mb-[60
         {menuOpen && (
           <div
             id="mobile-nav-panel"
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[calc(100vw-2rem)] max-w-xs max-h-[calc(100dvh-7rem)] overflow-y-auto p-2 bg-[#1d4e1a] rounded-3xl outline outline-1 outline-[#ffecb8]/15 shadow-[0_16px_40px_rgba(0,0,0,0.35)] flex flex-col"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-[calc(100vw-2rem)] max-w-xs max-h-[calc(100dvh-7rem)] overflow-y-auto p-2 bg-forest rounded-3xl outline outline-1 outline-butter/15 shadow-[0_16px_40px_rgba(0,0,0,0.35)] flex flex-col"
           >
             {[{ label: 'Home', to: '/' }, ...leftItems, ...rightItems].map((item) => (
               <NavItem
                 key={item.label}
                 item={item}
                 onClick={closeMenu}
-                className={`min-h-12 px-4 flex items-center rounded-2xl ${item.to ? 'active:bg-[#ffecb8]/10' : ''} ${textStyle}`}
+                className={`min-h-12 px-4 flex items-center rounded-2xl ${item.to ? 'active:bg-butter/10' : ''} ${textStyle}`}
               />
             ))}
           </div>

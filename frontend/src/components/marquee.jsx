@@ -29,7 +29,7 @@ const coffeeImages = [
 
 const Marquee = () => {
   return (
-    <div className="marquee-wrapper w-full flex justify-start items-center bg-[#ffecb8] py-3 px-6 overflow-hidden">
+    <div className="marquee-wrapper w-full flex justify-start items-center bg-butter py-3 px-6 overflow-hidden">
       <div className="flex animate-marquee gap-10 px-6">
         {[...coffeeImages, ...coffeeImages].map((image, index) => (
           <div key={index} className="flex items-center gap-3 whitespace-nowrap">
@@ -38,7 +38,7 @@ const Marquee = () => {
               alt={image.alt}
               className="w-6 h-6 object-contain"
             />
-            <span className="font-normal text-lg  text-[#1d4e1a] flex flex-row justify-start font-['Cabin_Condensed'] leading-normal tracking-tight ">{image.alt}</span>
+            <span className="font-normal text-lg  text-forest flex flex-row justify-start font-['Cabin_Condensed'] leading-normal tracking-tight ">{image.alt}</span>
           </div>
         ))}
       </div>
