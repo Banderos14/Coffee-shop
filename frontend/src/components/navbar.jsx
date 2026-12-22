@@ -1,56 +1,204 @@
-import React, { useState } from "react";
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu as MenuIcon, ShoppingBag, X } from 'lucide-react';
+import { useCart } from '../context/CartContext';
 import Logo from '../assets/Logo.svg';
+import { BANNER_TEXT, NAV_LEFT, NAV_RIGHT, NAV_ALL } from '../data/site';
 
-const Navbar = () => {
-  const [showBanner, setShowBanner] = useState(true);
+const BANNER_KEY = 'brewhaus:banner-closed';
+
+const linkClass = ({ isActive }) =>
+  `nav-link text-[#ffecb8] text-base font-['Cabin_Condensed'] leading-tight tracking-tight ${
+    isActive ? 'is-active' : ''
+  }`;
+
+const NavItem = ({ to, label }) => (
+  <div className="px-2 pt-0.5 pb-1 flex justify-center items-center">
+    <NavLink to={to} className={linkClass}>
+      {label}
+    </NavLink>
+  </div>
+);
+
+// Сама «таблетка» навигации + выпадающее меню на мобильном.
+function CartButton({ className = '' }) {
+  const { count, openCart } = useCart();
+  return (
+    <button
+      type="button"
+      onClick={openCart}
+      aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`}
+      className={`flex items-center justify-center rounded-full text-[#ffecb8] transition-colors hover:bg-white/10 ${className}`}
+    >
+      <ShoppingBag size={22} />
+      {count > 0 && (
+        <span key={count} className="cart-badge absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#ffecb8] text-[#1d4e1a] text-[11px] leading-[18px] font-['Cabin_Condensed'] font-bold text-center">
+          {count}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function Pill() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="sticky top-0 z-50 flex flex-col items-center mb-[60px]">
-      {/* Block over navbar */}
-      {showBanner && (
-        <div className="w-full bg-[#ffecb8] border-b border-green-900/10 px-1 py-1.5 flex items-center relative">
-          <div className="flex-1 text-center text-[#1d4e1a] text-sm font-normal font-['Cabin_Condensed'] leading-none tracking-wide">
-            Buy one coffee, get one free — this week only (September 14–20)
+    <div className="flex flex-col items-center w-full">
+      <nav
+        aria-label="Main"
+        className="relative p-3 bg-[#1d4e1a] rounded-full flex items-center gap-10 shadow-[0_10px_30px_rgba(0,0,0,0.18)]"
+      >
+        <div className="hidden md:flex items-center gap-8">
+          {NAV_LEFT.map((l) => (
+            <NavItem key={l.to} {...l} />
+          ))}
+        </div>
+
+        <Link
+          to="/"
+          aria-label="Brewhaus — home"
+          className="logo-link block"
+          onClick={(e) => {
+          if (pathname === '/') {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        >
+          <img src={Logo} alt="Brewhaus" width="40" height="40" />
+        </Link>
+
+        <div className="hidden md:flex items-center gap-8">
+          {NAV_RIGHT.map((l) => (
+            <NavItem key={l.to} {...l} />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 md:hidden">
+          <CartButton className="relative w-10 h-10" />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="p-2 rounded-full text-[#ffecb8] hover:bg-white/10 transition-colors"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+          >
+            {open ? <X size={22} /> : <MenuIcon size={22} />}
+          </button>
+        </div>
+        <CartButton className="hidden md:flex absolute left-full ml-3 top-1/2 -translate-y-1/2 w-12 h-12 bg-[#1d4e1a] shadow-[0_10px_30px_rgba(0,0,0,0.18)]" />
+      </nav>
+
+      {open && (
+        <div className="md:hidden mt-3 w-full max-w-sm bg-[#1d4e1a] rounded-3xl p-3 flex flex-col animate-fade-down shadow-[0_10px_30px_rgba(0,0,0,0.18)]">
+          {NAV_ALL.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              className={({ isActive }) =>
+                `px-4 py-3 rounded-2xl text-[#ffecb8] font-['Calistoga'] text-xl hover:bg-white/10 transition-colors ${
+                  isActive ? 'bg-white/10' : ''
+                }`
+              }
+            >
+              {l.label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const Navbar = ({ banner = true }) => {
+  const [showBanner, setShowBanner] = useState(
+    () => sessionStorage.getItem(BANNER_KEY) !== '1',
+  );
+  const [floating, setFloating] = useState(false);
+  const staticRef = useRef(null);
+
+  const closeBanner = () => {
+    sessionStorage.setItem(BANNER_KEY, '1');
+    setShowBanner(false);
+  };
+
+  // Навбар не липнет при прокрутке вниз. Как только пользователь начинает
+  // прокручивать вверх — закреплённая копия плавно выезжает сверху и остаётся,
+  // пока на экране не окажется обычное (естественное) положение навбара.
+  useEffect(() => {
+    let last = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
+      const naturalBottom = staticRef.current?.getBoundingClientRect().bottom ?? 0;
+
+      if (naturalBottom > 0) {
+        setFloating(false); // обычный навбар на экране — копия не нужна
+        last = y;
+        return;
+      }
+      const delta = y - last;
+      if (delta < -6) {
+        setFloating(true); // прокрутка вверх
+        last = y;
+      } else if (delta > 6) {
+        setFloating(false); // прокрутка вниз
+        last = y;
+      }
+    };
+
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <>
+      {banner && showBanner && (
+        <div className="w-full bg-[#ffecb8] border-b border-green-900/10 px-1 py-1.5 flex items-center relative animate-fade-down">
+          <div className="flex-1 text-center text-[#1d4e1a] text-sm font-['Cabin_Condensed'] leading-none tracking-wide px-6">
+            {BANNER_TEXT}
           </div>
           <button
-            onClick={() => setShowBanner(false)}
-            className="p-1 ml-auto"
+            type="button"
+            onClick={closeBanner}
+            className="p-1.5 mr-1 rounded-full hover:bg-[#1d4e1a]/10 transition-colors"
             aria-label="Close banner"
           >
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path
-                d="M9.64028 9.10969C9.67512 9.14453 9.70276 9.18589 9.72161 9.23142C9.74047 9.27694 9.75017 9.32573 9.75017 9.375C9.75017 9.42427 9.74047 9.47307 9.72161 9.51859C9.70276 9.56411 9.67512 9.60547 9.64028 9.64031C9.60544 9.67516 9.56407 9.70279 9.51855 9.72165C9.47303 9.7405 9.42424 9.75021 9.37497 9.75021C9.32569 9.75021 9.2769 9.7405 9.23138 9.72165C9.18586 9.70279 9.14449 9.67516 9.10965 9.64031L5.99996 6.53016L2.89028 9.64031C2.81991 9.71068 2.72448 9.75021 2.62496 9.75021C2.52545 9.75021 2.43002 9.71068 2.35965 9.64031C2.28929 9.56995 2.24976 9.47451 2.24976 9.375C2.24976 9.27549 2.28929 9.18005 2.35965 9.10969L5.46981 6L2.35965 2.89031C2.28929 2.81995 2.24976 2.72451 2.24976 2.625C2.24976 2.52549 2.28929 2.43005 2.35965 2.35969C2.43002 2.28932 2.52545 2.24979 2.62496 2.24979C2.72448 2.24979 2.81991 2.28932 2.89028 2.35969L5.99996 5.46984L9.10965 2.35969C9.18002 2.28932 9.27545 2.24979 9.37497 2.24979C9.47448 2.24979 9.56991 2.28932 9.64028 2.35969C9.71064 2.43005 9.75017 2.52549 9.75017 2.625C9.75017 2.72451 9.71064 2.81995 9.64028 2.89031L6.53012 6L9.64028 9.10969Z"
-                fill="#1D4E1A"
-              />
-            </svg>
+            <X size={12} color="#1d4e1a" />
           </button>
         </div>
       )}
 
-      {/* Navbar */}
-      <div className="relative mt-8 p-3 t-3 bg-[#1d4e1a] rounded-full flex justify-start items-center gap-10">
-        <div className="flex justify-end items-center gap-8">
-          <div className="px-2 pt-0.5 pb-1 flex justify-center items-center">
-            <Link to="/menu" className="justify-start text-[#ffecb8] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight">Menu</Link>
-          </div>
-          <div className="px-2 pt-0.5 pb-1 flex justify-center items-center">
-            <span className="justify-start text-[#ffecb8] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight">Locations</span>
-          </div>
-        </div>
-        <div>
-          <Link to="/"><img src={Logo} alt="Logo" /></Link>
-        </div>
-        <div className="flex justify-start items-center gap-8">
-          <div className="px-2 pt-0.5 pb-1 flex justify-center items-center">
-            <span className="justify-start text-[#ffecb8] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight">About Us</span>
-          </div>
-          <div className="px-2 pt-0.5 pb-1 flex justify-center items-center">
-            <span className="justify-start text-[#ffecb8] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight">News</span>
-          </div>
+      {/* Обычный навбар — уезжает вместе со страницей */}
+      <div ref={staticRef} className="relative z-40 flex flex-col items-center mt-8 mb-[60px] px-4">
+        <Pill />
+      </div>
+
+      {/* Закреплённая копия — выезжает при прокрутке вверх */}
+      <div
+        aria-hidden={!floating}
+        inert={!floating}
+        className={`fixed top-4 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none transition-[transform,opacity] duration-500 ease-[cubic-bezier(.2,.8,.2,1)] ${
+          floating ? 'translate-y-0 opacity-100' : '-translate-y-[140%] opacity-0'
+        }`}
+      >
+        <div className="pointer-events-auto w-full max-w-[1200px] flex justify-center">
+          <Pill />
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

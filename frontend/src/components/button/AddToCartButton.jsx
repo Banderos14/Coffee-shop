@@ -1,81 +1,65 @@
-import { useState } from "react";
+import { useRef, useState, useEffect } from 'react';
+
+const ANIM_MS = 1700; // чашка падает в корзину, корзина уезжает вправо
+const ADDED_MS = 1500; // «Added!»
 
 /**
- * AddToCartButton — анимация как в CodePen:
- * cart (svg) заезжает слева → cup падает в cart → cart уезжает → "Added!" → возврат.
+ * AddToCartButton — корзина стоит на месте иконки. По клику надпись исчезает,
+ * сверху в корзину падает чашка, корзина уезжает вправо, появляется «Added!».
  */
 export default function AddToCartButton({
-  label = "Add to cart",
-  onAdd = async () => {},
+  label = 'Add to cart',
+  onAdd = () => {},
   disabled = false,
-  successMs = 1400, // длительность показа "Added!" + анимации
 }) {
-  const [anim, setAnim] = useState(false);   // запустить анимацию
-  const [added, setAdded] = useState(false); // показать "Added!"
+  const [phase, setPhase] = useState('idle'); // idle | animating | added
+  const timers = useRef([]);
 
-  async function handleClick() {
-    if (disabled || anim) return;
-    setAnim(true);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  function handleClick() {
+    if (disabled || phase !== 'idle') return;
+    setPhase('animating');
     try {
-      await onAdd();
-      setAdded(true);
-    } finally {
-      // вернуть исходный вид после цикла анимации
-      setTimeout(() => {
-        setAdded(false);
-        setAnim(false);
-      }, successMs);
+      onAdd();
+    } catch {
+      /* ошибка добавления не должна ломать анимацию */
     }
+    timers.current.push(
+      setTimeout(() => setPhase('added'), ANIM_MS),
+      setTimeout(() => setPhase('idle'), ANIM_MS + ADDED_MS),
+    );
   }
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      disabled={disabled || anim}
+      disabled={disabled}
       aria-live="polite"
-      className={`add2cart-btn ${anim ? "is-animating" : ""} ${added ? "is-added" : ""} ${
-        disabled ? "is-disabled" : ""
-      }`}
+      className={`a2c ${phase === 'animating' ? 'is-animating' : ''} ${phase === 'added' ? 'is-added' : ''}`}
     >
-      {/* Текстовые слои */}
-      <span className="add2cart-label add2cart-label--idle">{label}</span>
-      <span className="add2cart-label add2cart-label--added">Added!</span>
+      <span className="a2c-label">
+        <span className="a2c-cart" aria-hidden="true">
+          <svg className="a2c-cup" viewBox="0 0 12 15" width="12" height="15">
+            <rect x="0.5" y="0" width="11" height="3" rx="1.2" fill="#ffecb8" />
+            <path d="M1.6 3h8.8l-1.1 10.6a1.2 1.2 0 0 1-1.2 1H3.9a1.2 1.2 0 0 1-1.2-1L1.6 3Z" fill="#ffecb8" />
+            <rect x="3.8" y="6" width="4.4" height="5" rx=".8" fill="#1d4e1a" />
+          </svg>
+          <svg className="a2c-cart-svg" viewBox="0 0 28 24" width="28" height="24" fill="none" stroke="#ffecb8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1.5 2h3.8l2.6 12.4a1.6 1.6 0 0 0 1.6 1.3h11.2a1.6 1.6 0 0 0 1.6-1.2L24.4 6H6.2" />
+            <circle className="a2c-wheel" cx="10.5" cy="20.2" r="1.9" fill="#ffecb8" stroke="none" />
+            <circle className="a2c-wheel" cx="20" cy="20.2" r="1.9" fill="#ffecb8" stroke="none" />
+          </svg>
+        </span>
+        <span className="a2c-text">{label}</span>
+      </span>
 
-      {/* Сцена анимации */}
-      <span className="add2cart-stage" aria-hidden="true">
-        {/* Тележка */}
-        <svg
-          className="add2cart-cart"
-          viewBox="0 0 64 48"
-          width="56"
-          height="42"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          {/* корзина */}
-          <path d="M10 10h6l6 20h22a4 4 0 0 0 3.7-2.5L55 16H22" />
-          {/* ручка */}
-          <path d="M10 10L6 6" />
-          {/* колёса */}
-          <circle cx="26" cy="38" r="3" fill="currentColor" />
-          <circle cx="42" cy="38" r="3" fill="currentColor" />
+      <span className="a2c-added" aria-hidden={phase !== 'added'}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 12.5l5 5L20 6.5" />
         </svg>
-
-        {/* Чашка кофе (падает в корзину) */}
-        <svg
-          className="add2cart-cup"
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="currentColor"
-        >
-          {/* steam */}
-          <path d="M6 2h2v2H6zM10 2h2v2h-2zM14 2h2v2h-2z" />
-          {/* cup */}
-          <path d="M18 8h1a4 4 0 0 1 0 8h-1v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8h14Zm1 6a2 2 0 0 0 0-4h-1v4h1Z" />
-        </svg>
+        Added!
       </span>
     </button>
   );
