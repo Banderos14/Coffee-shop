@@ -29,7 +29,7 @@ const ITEMS = [
   {
     Icon: Map,
     title: 'Maps',
-    text: 'Interactive maps are powered by Leaflet with map tiles provided by Esri.',
+    text: 'The café map is a static illustration. Directions open in Google Maps.',
   },
   {
     Icon: FileText,

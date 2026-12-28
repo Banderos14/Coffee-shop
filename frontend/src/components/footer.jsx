@@ -38,7 +38,7 @@ const Footer = ({ compact = false }) => {
                   onClick={(e) => {
           if (pathname === '/') {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0 });
           }
         }}
                 >
@@ -121,7 +121,7 @@ const Footer = ({ compact = false }) => {
           </div>
           <Link
             to="/licenses"
-            className="foot-link order-2 sm:order-3 justify-self-end text-[#ffecb8] text-sm font-['Cabin_Condensed'] leading-none tracking-wide"
+            className="foot-link order-2 sm:order-3 justify-self-end py-1.5 -my-1.5 text-[#ffecb8] text-sm font-['Cabin_Condensed'] leading-none tracking-wide"
           >
             Licenses
           </Link>

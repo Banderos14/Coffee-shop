@@ -62,10 +62,10 @@ export default function GoodVibes({ className = "" }) {
             </div>
           </div>
           <div className="flex-1 self-stretch w-full flex justify-start items-start gap-6">
-            <img className="flex-1 w-[282px] self-stretch min-w-0 rounded-[32px] border border-[#1d4e1a]/10 object-cover object-[50%_22%]" src={barista} alt="Barista" />
+            <img className="flex-1 w-[282px] self-stretch min-w-0 rounded-[32px] border border-[#1d4e1a]/10 object-cover object-[50%_22%]" loading="lazy" src={barista} alt="Barista" />
             <div className="flex-1 self-stretch inline-flex flex-col justify-start items-start gap-6">
-              <img className="self-stretch flex-1 min-h-0 w-full rounded-[32px] border border-[#1d4e1a]/10 object-cover" src={hall} alt="Hall" />
-              <img className="self-stretch flex-1 min-h-0 w-full rounded-[32px] border border-[#1d4e1a]/10 object-cover" src={matcha} alt="Matcha" />
+              <img className="self-stretch flex-1 min-h-0 w-full rounded-[32px] border border-[#1d4e1a]/10 object-cover" loading="lazy" src={hall} alt="Hall" />
+              <img className="self-stretch flex-1 min-h-0 w-full rounded-[32px] border border-[#1d4e1a]/10 object-cover" loading="lazy" src={matcha} alt="Matcha" />
             </div>
           </div>
         </div>

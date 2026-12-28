@@ -357,4 +357,11 @@ const products = [
     image: biscotti,
   }
 ];
-export { products };
+
+// Цена позиции: размер + надбавки за молоко и сироп.
+const priceOf = (product, { size, milk, syrup }) =>
+  (product.price[size] ?? product.price.Small) +
+  (milk ? product.milkPrice ?? 0 : 0) +
+  (syrup ? product.syrupPrice ?? 0 : 0);
+
+export { products, priceOf };

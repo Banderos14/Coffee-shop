@@ -24,12 +24,10 @@ const StatCard = ({ value, label, TopIcon, BottomIcon, className = '' }) => (
 );
 
 const Photo = ({ src, alt, className = '' }) => (
-  <img
-    src={src}
-    alt={alt}
-    loading="lazy"
-    className={`w-full h-full min-h-[220px] md:min-h-[360px] object-cover rounded-3xl border border-[#1d4e1a]/10 ${className}`}
-  />
+  // Высоту задаёт рамка, а не сама картинка: иначе в Safari фото вылезает из сетки на соседние
+  <div className={`relative min-h-[220px] md:min-h-[360px] rounded-3xl overflow-hidden border border-[#1d4e1a]/10 ${className}`}>
+    <img src={src} alt={alt} loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+  </div>
 );
 
 const VALUES = [
@@ -51,7 +49,7 @@ export default function About() {
         {/* Intro */}
         <section className="px-6 md:px-10 pt-24 md:pt-40 flex justify-center">
           <Reveal className="max-w-[640px] flex flex-col items-center gap-6 text-center">
-            <img src="/favicon.svg" alt="" width="40" height="40" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="40" height="40" />
             <p className="text-[#1d4e1a] text-2xl md:text-[32px] font-['Calistoga'] leading-snug tracking-tight">
               Brewhaus is where flavor meets craft. From bean to cup, we focus on quality, speed, and
               simplicity — perfect for busy mornings or laid-back afternoons.
@@ -68,11 +66,11 @@ export default function About() {
           <div className="w-full max-w-[1200px] flex flex-col gap-6">
             <Reveal className="grid grid-cols-2 md:grid-cols-[588fr_282fr_282fr] gap-6">
               <StatCard value="10K+" label="Happy Customers" TopIcon={Heart} BottomIcon={Leaf} className="col-span-2 md:col-span-1" />
-              <Photo src={latte} alt="Iced latte in a glass" />
+              <Photo src={latte} alt="Iced latte in a glass" className="xl:min-h-[422px]" />
               <StatCard value="4" label="Cafés" TopIcon={House} BottomIcon={Zap} />
             </Reveal>
             <Reveal delay={90} className="grid grid-cols-2 md:grid-cols-[282fr_282fr_588fr] gap-6">
-              <Photo src={couple} alt="Two guests chatting in the café" />
+              <Photo src={couple} alt="Two guests chatting in the café" className="xl:min-h-[393px]" />
               <StatCard value="20" label="Products" TopIcon={Smile} BottomIcon={Coffee} />
               <Photo src={barista} alt="Brewhaus barista at the bar" className="col-span-2 md:col-span-1" />
             </Reveal>

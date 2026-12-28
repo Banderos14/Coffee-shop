@@ -8,11 +8,11 @@ const money = (n) => `$${n.toFixed(2)}`;
 
 // Панель корзины: список -> оформление (демо, без оплаты) -> «заказ принят».
 export default function CartDrawer() {
-  const { items, total, count, open, closeCart, setQty, remove, clear } = useCart();
+  const { items, total, count, open, closeCart, openerRef, setQty, remove, clear } = useCart();
   const [step, setStep] = useState('cart'); // cart | checkout | done
   const [orderId, setOrderId] = useState('');
   const [form, setForm] = useState({ name: '', email: '', location: LOCATIONS[0].id });
-  const closeRef = useRef(null);
+  const titleRef = useRef(null);
 
   // Esc закрывает, фон не прокручивается
   useEffect(() => {
@@ -21,12 +21,14 @@ export default function CartDrawer() {
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    const opener = openerRef.current;
+    titleRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
+      opener?.focus({ preventScroll: true });
     };
-  }, [open, closeCart]);
+  }, [open, closeCart, openerRef]);
 
   // После закрытия возвращаем панель к списку (но «заказ принят» оставляем до закрытия)
   useEffect(() => {
@@ -35,11 +37,17 @@ export default function CartDrawer() {
     return () => clearTimeout(t);
   }, [open, items.length]);
 
+  // Нажатая кнопка исчезает вместе с шагом — переносим фокус на заголовок
+  const goTo = (next) => {
+    setStep(next);
+    titleRef.current?.focus();
+  };
+
   const submit = (e) => {
     e.preventDefault();
     setOrderId(`BH-${Math.floor(1000 + Math.random() * 9000)}`);
     clear();
-    setStep('done');
+    goTo('done');
   };
 
   const place = LOCATIONS.find((l) => l.id === form.location) ?? LOCATIONS[0];
@@ -66,12 +74,11 @@ export default function CartDrawer() {
         }`}
       >
         <header className="flex items-center justify-between px-6 h-[72px] border-b border-[#1d4e1a]/10 shrink-0">
-          <h2 className="font-['Calistoga'] text-2xl">
+          <h2 ref={titleRef} tabIndex={-1} className="font-['Calistoga'] text-2xl focus:outline-none">
             {step === 'checkout' ? 'Checkout' : step === 'done' ? 'Thank you!' : 'Your cart'}
             {step === 'cart' && count > 0 && <span className="ml-2 text-base text-[#1d4e1a]/60">({count})</span>}
           </h2>
           <button
-            ref={closeRef}
             type="button"
             onClick={closeCart}
             aria-label="Close cart"
@@ -119,7 +126,7 @@ export default function CartDrawer() {
                   <div className="flex-1 min-w-0 flex flex-col gap-1">
                     <div className="flex justify-between gap-2">
                       <span className="font-['Calistoga'] text-lg leading-tight">{i.name}</span>
-                      <button type="button" onClick={() => remove(i.key)} aria-label={`Remove ${i.name}`} className="p-1 -mt-1 -mr-1 rounded-full hover:bg-[#1d4e1a]/10 transition-colors shrink-0">
+                      <button type="button" onClick={() => remove(i.key)} aria-label={`Remove ${i.name}`} className="p-2 -mt-2 -mr-2 rounded-full hover:bg-[#1d4e1a]/10 transition-colors shrink-0">
                         <X size={16} />
                       </button>
                     </div>
@@ -128,9 +135,9 @@ export default function CartDrawer() {
                     </span>
                     <div className="mt-auto flex items-center justify-between">
                       <div className="inline-flex items-center rounded-full border border-[#1d4e1a]/20">
-                        <button type="button" onClick={() => setQty(i.key, i.qty - 1)} aria-label="Decrease quantity" className="p-1.5 rounded-full hover:bg-[#1d4e1a]/10 transition-colors"><Minus size={14} /></button>
+                        <button type="button" onClick={() => setQty(i.key, i.qty - 1)} aria-label="Decrease quantity" className="p-2.5 rounded-full hover:bg-[#1d4e1a]/10 transition-colors"><Minus size={14} /></button>
                         <span className="w-7 text-center font-['Cabin_Condensed'] text-base" aria-live="polite">{i.qty}</span>
-                        <button type="button" onClick={() => setQty(i.key, i.qty + 1)} aria-label="Increase quantity" className="p-1.5 rounded-full hover:bg-[#1d4e1a]/10 transition-colors"><Plus size={14} /></button>
+                        <button type="button" onClick={() => setQty(i.key, i.qty + 1)} aria-label="Increase quantity" className="p-2.5 rounded-full hover:bg-[#1d4e1a]/10 transition-colors"><Plus size={14} /></button>
                       </div>
                       <span className="font-['Calistoga'] text-lg">{money(i.price * i.qty)}</span>
                     </div>
@@ -143,7 +150,7 @@ export default function CartDrawer() {
                 <span>Total</span>
                 <span>{money(total)}</span>
               </div>
-              <button type="button" onClick={() => setStep('checkout')} className="btn btn-green w-full justify-center">
+              <button type="button" onClick={() => goTo('checkout')} className="btn btn-green w-full justify-center">
                 Checkout
               </button>
             </footer>
@@ -177,7 +184,7 @@ export default function CartDrawer() {
                 <span>{money(total)}</span>
               </div>
               <button type="submit" className="btn btn-green w-full justify-center">Place order</button>
-              <button type="button" onClick={() => setStep('cart')} className="font-['Cabin_Condensed'] text-base underline underline-offset-4 hover:opacity-70 transition-opacity">
+              <button type="button" onClick={() => goTo('cart')} className="font-['Cabin_Condensed'] text-base underline underline-offset-4 hover:opacity-70 transition-opacity">
                 Back to cart
               </button>
             </footer>

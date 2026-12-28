@@ -1,7 +1,8 @@
 import Navbar from '../components/navbar';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { products } from '../data/productData';
+import { products, priceOf } from '../data/productData';
+import NotFound from './NotFound';
 import Order from '../components/order';
 import AddToCartButton from '../components/button/AddToCartButton';
 import ProductCard from '../components/ProductCard';
@@ -33,10 +34,9 @@ export default function ProductItem() {
   const [selectedSyrup, setSelectedSyrup] = useState(null);
   const [selectedSize, setSelectedSize] = useState("Small");
 
-  const sizePrice = product?.price?.[selectedSize] ?? product?.price?.Small ?? 0;
-  const milkExtra = selectedMilk && milkUp ? milkUp : 0;
-  const syrupExtra = selectedSyrup && syrupUp ? syrupUp : 0;
-  const totalPrice = useMemo(() => sizePrice + milkExtra + syrupExtra, [sizePrice, milkExtra, syrupExtra]);
+  const totalPrice = product
+    ? priceOf(product, { size: selectedSize, milk: selectedMilk, syrup: selectedSyrup })
+    : 0;
 
   const { add } = useCart();
   const related = product ? getRelatedProducts(product, products) : [];
@@ -48,7 +48,7 @@ export default function ProductItem() {
   }, [product?.id]);
 
   if (!product) {
-    return <div className="p-10 text-[#1d4e1a]">Product not found.</div>;
+    return <NotFound />;
   }
 
   return (
@@ -69,7 +69,7 @@ export default function ProductItem() {
                   id: product.id,
                   name: product.name,
                   image: product.image,
-                  size: selectedSize,
+                  size: Object.keys(product.price).length > 1 ? selectedSize : '',
                   milk: selectedMilk || '',
                   syrup: selectedSyrup || '',
                   price: totalPrice,
@@ -81,7 +81,7 @@ export default function ProductItem() {
         <div className="flex-1 w-full flex flex-col justify-start items-start gap-8">
           <div className="self-stretch flex flex-col justify-start items-start gap-5">
             <div className="self-stretch flex flex-col justify-start items-start gap-1">
-              <div className="self-stretch justify-start text-[#1d4e1a] text-[32px] md:text-4xl lg:text-[44px] font-normal font-['Calistoga'] leading-tight">{product.name}</div>
+              <h1 className="self-stretch justify-start text-[#1d4e1a] text-[32px] md:text-4xl lg:text-[44px] font-normal font-['Calistoga'] leading-tight">{product.name}</h1>
               <div className="self-stretch justify-start text-[#1d4e1a]/70 text-xl font-normal font-['Calistoga'] leading-normal tracking-tight">${totalPrice.toFixed(2)}</div>
             </div>
             <div className="w-full max-w-96 justify-start text-[#1d4e1a] text-base font-normal font-['Cabin_Condensed'] leading-tight tracking-tight">{product.description}</div>
@@ -102,6 +102,7 @@ export default function ProductItem() {
                     <button
                       key={milk}
                       type="button"
+                      aria-pressed={selectedMilk === milk}
                       onClick={() => setSelectedMilk(prev => prev === milk ? null : milk)}
                       className={
                         "px-2 py-1 rounded-md outline outline-1 outline-offset-[-1px] flex items-center gap-1 " +
@@ -131,6 +132,7 @@ export default function ProductItem() {
                     <button
                       key={syrup}
                       type="button"
+                      aria-pressed={selectedSyrup === syrup}
                       onClick={() => setSelectedSyrup(prev => prev === syrup ? null : syrup)}
                       className={
                         "px-2 py-1 rounded-md outline outline-1 outline-offset-[-1px] flex items-center gap-1 " +
@@ -162,6 +164,7 @@ export default function ProductItem() {
                     <button
                       key={size}
                       type="button"
+                      aria-pressed={selectedSize === size}
                       onClick={() => setSelectedSize(size)}
                       className={
                         "px-2 py-1 rounded-md outline outline-1 outline-offset-[-1px] flex items-center gap-1 " +
@@ -172,7 +175,7 @@ export default function ProductItem() {
                     >
                       <span className="text-sm font-['Cabin_Condensed']">{size}</span>
                       {size !== "Small" && (
-                        <span className="text-[#1d4e1a]/70 text-xs font-['Cabin_Condensed']">
+                        <span className={`text-xs font-['Cabin_Condensed'] ${selectedSize === size ? 'text-[#ffecb8]/80' : 'text-[#1d4e1a]/70'}`}>
                           (+${(price - product.price.Small).toFixed(2)})
                         </span>
                       )}

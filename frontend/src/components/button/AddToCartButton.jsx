@@ -18,17 +18,18 @@ export default function AddToCartButton({
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   function handleClick() {
-    if (disabled || phase !== 'idle') return;
+    if (disabled || phase === 'animating') return;
+    timers.current.forEach(clearTimeout);
     setPhase('animating');
     try {
       onAdd();
     } catch {
       /* ошибка добавления не должна ломать анимацию */
     }
-    timers.current.push(
+    timers.current = [
       setTimeout(() => setPhase('added'), ANIM_MS),
       setTimeout(() => setPhase('idle'), ANIM_MS + ADDED_MS),
-    );
+    ];
   }
 
   return (

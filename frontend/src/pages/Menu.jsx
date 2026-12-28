@@ -26,7 +26,7 @@ const Menu = () => {
     const el = document.getElementById(id);
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY - 110;
-    window.scrollTo({ top, behavior: 'smooth' });
+    window.scrollTo({ top });
   };
 
   // Подсветка текущей категории при прокрутке

@@ -1,25 +1,41 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { useLocation, useNavigationType } from 'react-router-dom';
 
-// При смене страницы — наверх; если в адресе есть #якорь — плавно к нему.
+// Положение прокрутки для каждой записи истории (живёт до перезагрузки).
+const positions = new Map();
+
+// Новая страница — наверх; #якорь — плавно к нему; «Назад/Вперёд» — туда, где были.
 export default function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+  const { key, pathname, hash } = useLocation();
+  const navType = useNavigationType();
 
-  useEffect(() => {
-    if (hash) {
-      const id = decodeURIComponent(hash.slice(1));
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  }, []);
+
+  useLayoutEffect(() => {
+    let timer;
+    const saved = navType === 'POP' ? positions.get(key) : undefined;
+
+    if (saved !== undefined) {
+      window.scrollTo({ top: saved, behavior: 'instant' });
+    } else if (hash) {
       // даём странице отрисоваться
-      const t = setTimeout(() => {
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY - 110;
-          window.scrollTo({ top, behavior: 'smooth' });
-        }
+      timer = setTimeout(() => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 110 });
       }, 80);
-      return () => clearTimeout(t);
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [pathname, hash]);
+
+    const save = () => positions.set(key, window.scrollY);
+    window.addEventListener('scroll', save, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('scroll', save);
+    };
+  }, [key, pathname, hash, navType]);
 
   return null;
 }

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Navbar from '../components/navbar';
 import Marquee from '../components/marquee';
 import cupsThree from '../assets/photos/404-cups-three.webp';
-import cupSingle from '../assets/photos/404-cup-single.png';
+import cupSingle from '../assets/photos/404-cup-single.webp';
 
 export default function NotFound() {
   return (
@@ -18,8 +18,10 @@ export default function NotFound() {
         <Link to="/" className="btn btn-cream w-full sm:w-auto">Go Home</Link>
       </div>
       <div className="flex justify-center mt-16 md:mt-20 px-6">
-        <img src={cupsThree} alt="Three empty coffee cups" className="hidden md:block w-full max-w-[1312px] cup-rise" />
-        <img src={cupSingle} alt="An empty coffee cup" className="md:hidden w-full max-w-[420px] cup-rise" />
+        <picture className="block w-full max-w-[420px] md:max-w-[1312px] cup-rise">
+          <source media="(min-width: 768px)" srcSet={cupsThree} />
+          <img src={cupSingle} alt="Empty coffee cups" className="w-full" />
+        </picture>
       </div>
     </div>
   );

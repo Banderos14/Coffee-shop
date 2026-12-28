@@ -8,6 +8,7 @@ export default function Map({ locations, activeId, onSelect }) {
       <img
         src={mapImage}
         alt="Map of Brewhaus cafés in New York"
+        loading="lazy"
         width="588"
         height="444"
         className="absolute inset-0 w-full h-full object-cover select-none"

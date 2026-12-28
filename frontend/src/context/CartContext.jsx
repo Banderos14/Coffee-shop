@@ -1,12 +1,34 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { products, priceOf } from '../data/productData';
 
 const STORAGE_KEY = 'brewhaus:cart';
 const CartContext = createContext(null);
 
+const MAX_QTY = 20;
+const itemKey = (i) => [i.id, i.size, i.milk, i.syrup].join('|');
+
+// Сохранённая позиция → актуальные имя, фото и цена из каталога. Испорченные данные отбрасываем.
+function restore(saved) {
+  const product = products.find((p) => p.id === saved?.id);
+  const qty = Math.floor(Number(saved?.qty));
+  if (!product || !(qty >= 1)) return [];
+  const item = {
+    id: product.id,
+    name: product.name,
+    image: product.image,
+    size: Object.keys(product.price).length > 1 ? (saved.size in product.price ? saved.size : 'Small') : '',
+    milk: product.milkOptions?.includes(saved.milk) ? saved.milk : '',
+    syrup: product.syrupOptions?.includes(saved.syrup) ? saved.syrup : '',
+  };
+  return [{ ...item, key: itemKey(item), price: priceOf(product, item), qty: Math.min(qty, MAX_QTY) }];
+}
+
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(raw) ? raw : [];
+    if (!Array.isArray(raw)) return [];
+    const items = raw.flatMap(restore);
+    return items.filter((i, n) => items.findIndex((x) => x.key === i.key) === n);
   } catch {
     return [];
   }
@@ -26,23 +48,27 @@ export function CartProvider({ children }) {
   }, [items]);
 
   const add = useCallback((item) => {
-    const key = [item.id, item.size, item.milk, item.syrup].join('|');
+    const key = itemKey(item);
     setItems((prev) => {
       const found = prev.find((i) => i.key === key);
-      if (found) return prev.map((i) => (i.key === key ? { ...i, qty: Math.min(i.qty + 1, 20) } : i));
+      if (found) return prev.map((i) => (i.key === key ? { ...i, qty: Math.min(i.qty + 1, MAX_QTY) } : i));
       return [...prev, { ...item, key, qty: 1 }];
     });
   }, []);
 
   const setQty = useCallback((key, qty) => {
     setItems((prev) =>
-      qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty: Math.min(qty, 20) } : i)),
+      qty <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, qty: Math.min(qty, MAX_QTY) } : i)),
     );
   }, []);
 
   const remove = useCallback((key) => setItems((prev) => prev.filter((i) => i.key !== key)), []);
   const clear = useCallback(() => setItems([]), []);
-  const openCart = useCallback(() => setOpen(true), []);
+  const openerRef = useRef(null); // куда вернуть фокус после закрытия
+  const openCart = useCallback(() => {
+    openerRef.current = document.activeElement;
+    setOpen(true);
+  }, []);
   const closeCart = useCallback(() => setOpen(false), []);
 
   const value = useMemo(
@@ -57,6 +83,7 @@ export function CartProvider({ children }) {
       clear,
       openCart,
       closeCart,
+      openerRef,
     }),
     [items, open, add, setQty, remove, clear, openCart, closeCart],
   );

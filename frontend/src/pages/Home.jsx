@@ -73,11 +73,11 @@ const Home = () => {
         <div className="mt-10 md:mt-16 flex justify-center overflow-hidden px-6 md:px-0">
           <div className="hero-cups hidden md:block relative w-full max-w-[1312px] aspect-[1312/440] cup-rise" role="img" aria-label="Three Brewhaus coffee cups: Black Coffee, Espresso and Cold Brew">
             <img src={cupBlack} alt="" width="972" height="972" className="hero-cup hero-cup--left" />
-            <img src={cupEspresso} alt="" width="972" height="972" className="hero-cup hero-cup--center" />
+            <img src={cupEspresso} fetchPriority="high" alt="" width="972" height="972" className="hero-cup hero-cup--center" />
             <img src={cupCold} alt="" width="972" height="972" className="hero-cup hero-cup--right" />
           </div>
           <div className="md:hidden relative w-[264px] h-[280px] overflow-hidden cup-rise">
-            <img src={cupEspresso} alt="Brewhaus Espresso cup" width="972" height="972" className="absolute max-w-none w-[372px] -left-[54px] -top-[92px]" />
+            <img src={cupEspresso} fetchPriority="high" alt="Brewhaus Espresso cup" width="972" height="972" className="absolute max-w-none w-[372px] -left-[54px] -top-[92px]" />
           </div>
         </div>
         <Marquee />
