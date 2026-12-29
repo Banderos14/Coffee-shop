@@ -1,7 +1,7 @@
 <h1 align="center">Brewhaus</h1>
 
 <p align="center">
-  My concept of a coffee shop.<br>
+  Coffee shop concept, designed in Figma.<br>
   <a href="https://banderos14.github.io/Coffee-shop/"><b>Open the site</b></a>
 </p>
 
