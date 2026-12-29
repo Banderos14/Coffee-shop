@@ -1,84 +1,38 @@
-# Coffee Shop — quick start
+<h1 align="center">Brewhaus</h1>
 
-Запуск проекта:
+<p align="center">
+  My concept of a coffee shop.<br>
+  <a href="https://banderos14.github.io/Coffee-shop/"><b>Open the site</b></a>
+</p>
 
-1. Установить все зависимости:
-   npm run install:all
-2. Запустить dev-сервер:
-   npm start
+<a href="https://banderos14.github.io/Coffee-shop/"><img src="docs/cover.jpg" alt="The home page of Brewhaus: Life begins after coffee"></a>
 
-## Прогресс разработки
+I drew it in Figma first, then built it.
 
+- A menu with coffee, cold drinks and bakery
+- A page for every drink, with sizes and allergens
+- A cart
+- A map with the coffee shops
 
+## What it's made with
 
-### 2025-08-23
-- **Сделано**
-   Добавлена логика с выбором молока и сиропов;
-   Добавлены клики на кнопки Coffee / Cold Drinks / Bakery чтобы страница плавно прокручивалась к нужной секции.
-   Добавлена логика в `navbar.jsx`, чтобы можно было закрывать блок и предложением/информацией
-- **Доделать** 
-- Добавить анимации: `hover`, `opacity`, `scale`;
-- Добавить логику, с добовлением товара в корзину и заказом
+<p align="center">
+  <img alt="React" src="https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind%20CSS-0F172A?style=flat-square&logo=tailwindcss&logoColor=38BDF8">
+  <img alt="React Router" src="https://img.shields.io/badge/React%20Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
+  <img alt="Figma" src="https://img.shields.io/badge/Figma-F24E1E?style=flat-square&logo=figma&logoColor=white">
+</p>
 
-### 2025-08-14
-- **Страница товара**
-   Доделана страница до конца с блоком с заказом и футтером 
-   Добавлены кнопки и незавершеная логика в `productData.js` и в `Product_Item.jsx`
-- **Доделать** 
-- Доделать логику с выбором молока и сиропов;
-- Добавить анимации: `hover`, `opacity`, `scale`;
+<details>
+<summary>Run it on your computer</summary>
 
+```bash
+npm run install:all
+npm start
+```
 
-### 2025-08-07
-- **Переход на страницу товара**
-   При клике на карточку в меню пользователь переходит на отдельную страницу с информацией о товаре (название, описание, размеры, цена, аллергены).
-- **Логика связанных товаров**
-   На основе тэгов к каждому товару показываются 3 рекомендации ("You’ll Love These Too").
-- **Scroll to Top при переходе**
-   При переходе на страницу товара страница автоматически прокручивается вверх `ScrollToTop.jsx`.
-- **Поддержка аллергенов и размеров**
-   Сделан гибкий вывод аллергенов через .map(), включая случаи с None, а также отображение размеров только если их больше одного.
+</details>
 
-- **Доделать** 
-- Добавить анимации: `hover`, `opacity`, `scale`;
-- Завершить страницу товара (кнопка заказа, order, footer).
-
-### 2025-08-06
-- **Переход на страницу товара**
-   При клике на карточку меню пользователь попадает на отдельную страницу с описанием, размерами, ценой и аллергенами.
-- **Система карточек меню**  
-   Добавлен `productData.js`, где хранятся все данные о товарах. Используется `.map()` и `.filter()` для вывода карточек по категориям: Coffee, Cold Drinks, Bakery.
-- Бейдж “NEW” на карточках
-
-- **Доделать** 
-- Добавить анимации: `hover`, `opacity`, `scale`;
-- Завершить страницу товара (выбор размера, расчёт цены, кнопка заказа).
-
-### 2025-08-05
-- Добовил базовую версию карты с точками на странице `Home.jsx`
-- Сделал фундамент для страницы `Menu.jsx`
-- Оживить страницу `Menu.jsx`(Сделать hover, opacity, переходы, перемещение и тд)
-
-### 2025-07-31
-- Сделал липким `navbar.jsx` при прокрутке странцы
-- Изменение фотографии карты на реальную движущуюся карту в центре Ниццы
-- Нужно доработать ее точки расположения кофеен на крате
-
-### 2025-07-29
-- Сделал полную версию страницы `Home.jsx` для Desktop, НО!
-- Нужно внести коррективы и доработать все блоки (цвет, текст, отступы и тд)
-- Пересмотреть весь код на странице
-- Сделать липким `navbar.jsx`
-
-### 2025-07-26
-- Сделал 2 станички под зеленым фоном
-
-### 2025-07-25
-- Сделан главный зеленый блок `Home.jsx` c navbar
-- Добавлена автопрокрутка ленты с кофе
-- Настроена анимация с Tailwind
-
-### 2025-07-24
-- Добавление `navbar.jsx`
-- Импорт изображений для кофе
-- Подключён шрифт Cabin Condensed
+<sub>More of my work: [antonshyshenko.com](https://antonshyshenko.com)</sub>
